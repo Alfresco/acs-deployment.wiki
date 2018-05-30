@@ -1,4 +1,3 @@
-# Setting up a K8s cluster in AWS
 ## Prerequisites
 
 The Alfresco Content Services (ACS) Deployment on AWS with Kubernetes has some [prerequisites](https://github.com/Alfresco/alfresco-infrastructure-deployment#prerequisites)
