@@ -12,7 +12,9 @@ The Alfresco Content Services (ACS) Deployment on AWS with Kubernetes requires:
 | AWS Cli     | 1.11.190      | https://github.com/aws/aws-cli#installation |
 
 Any variation from these technologies and versions may affect the end result.
+
 *Note:* You do not need to clone this repo to deploy the ACS.
+
 
 ### Setup Kubernetes Cluster on AWS
 
