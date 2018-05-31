@@ -1,15 +1,18 @@
 ## Prerequisites
 
-The Alfresco Content Services (ACS) Deployment on AWS with Kubernetes has some [prerequisites](https://github.com/Alfresco/alfresco-infrastructure-deployment#prerequisites)
+The Alfresco Content Services (ACS) Deployment on AWS with Kubernetes requires:
 
+| Component   | Recommended version | Getting Started Guide |
+| ------------|:-----------: | ---------------------- |
+| Docker      | 17.0.9.1     | https://docs.docker.com/ |
+| Kubernetes  | 1.8.4        | https://kubernetes.io/docs/tutorials/kubernetes-basics/ |
+| Kubectl     | 1.8.4        | https://kubernetes.io/docs/tasks/tools/install-kubectl/ |
+| Helm        | 2.8.2        | https://docs.helm.sh/using_helm/#quickstart-guide |
+| Kops        | 1.8.1        | https://github.com/kubernetes/kops/blob/master/docs/aws.md |
+| AWS Cli     | 1.11.190      | https://github.com/aws/aws-cli#installation |
 
-### Optional - Setup utilities if not already installed (for Linux & MacOS users)
-
-* [AWS Cli](https://github.com/aws/aws-cli#installation)
-* [Kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/)
-* [Helm](https://github.com/kubernetes/helm#install)
-* [Kops](https://github.com/kubernetes/kops#installing)
-
+Any variation from these technologies and versions may affect the end result.
+*Note:* You do not need to clone this repo to deploy the ACS.
 
 ### Setup Kubernetes Cluster on AWS
 
