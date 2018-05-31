@@ -3,10 +3,9 @@
 The Alfresco Content Services (ACS) Deployment on AWS with Kubernetes has some [prerequisites](https://github.com/Alfresco/alfresco-infrastructure-deployment#prerequisites)
 
 
-### Setup utilities if not already installed (for Linux & MacOS users)
+### Optional - Setup utilities if not already installed (for Linux & MacOS users)
 
 * [AWS Cli](https://github.com/aws/aws-cli#installation)
-* [Minikube](https://github.com/kubernetes/minikube#installation)
 * [Kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/)
 * [Helm](https://github.com/kubernetes/helm#install)
 * [Kops](https://github.com/kubernetes/kops#installing)
@@ -48,12 +47,12 @@ export KOPS_STATE_STORE="s3://my-bucket-kops-store"
 * Create kubernetes cluster using `kops` utility.
 ```bash
 kops create cluster \
-  --ssh-public-key bastion/acs_bastion_key.pub \
+  --ssh-public-key <SSH-PUBLIC-KEY> \
   --name $KOPS_NAME \
   --state $KOPS_STATE_STORE \
   --node-count 2 \
-  --zones eu-west-1a \
-  --master-zones eu-west-1a,eu-west-1b,eu-west-1c \
+  --zones <AWS-REGION_AVAILABILITY-ZONE(s)> \
+  --master-zones <AWS-REGION_AVAILABILITY-ZONE(s)> \
   --cloud aws \
   --node-size m4.xlarge \
   --master-size t2.medium \
@@ -65,7 +64,7 @@ kops create cluster \
   --yes
 ```
 Please adjust above values accordingly (ex: `--node-size`, `--kubernetes-version` etc.)
-
+NB: The default bastion user name is `admin` accessible via Bastion ELB (and not the ec2 host where bastion is running)
 
 ### Add-ons to manage Kubernetes cluster via Kubernetes Dashboard
 * Install [Kubernetes dashboard](https://github.com/kubernetes/dashboard).  This Kubernetes UI helps in veiwing and managing above created cluster from localhost (Ex: Work laptop).
@@ -75,7 +74,24 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/master/s
 
 * Enable access control to manage AWS Kubernetes Cluster
 ```bash
-kubectl create -f k8s-config-files/dashboard-admin.yaml
+cat <<EOF > dashboard-admin.yaml
+apiVersion: rbac.authorization.k8s.io/v1beta1
+kind: ClusterRoleBinding
+metadata:
+  name: kubernetes-dashboard
+  labels:
+    k8s-app: kubernetes-dashboard
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- kind: ServiceAccount
+  name: kubernetes-dashboard
+  namespace: kube-system
+EOF
+
+kubectl create -f dashboard-admin.yaml
 ```
 
 * Redirect above AWS Kubernetes cluster to manage via localhost with `kubectl` (on default port `8001`).
@@ -98,7 +114,28 @@ kubectl create namespace $DESIREDNAMESPACE
 
 * Create tiller (cluster wide) & add cluster admin role to tiller.  It should not be isolated in a namespace as ingress needs to set up cluster roles [https://github.com/kubernetes/helm/blob/master/docs/rbac.md].
 ```bash
-kubectl create -f k8s-config-files/tiller-rbac-config.yaml
+cat <<EOF > tiller-rbac-config.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tiller
+  namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1beta1
+kind: ClusterRoleBinding
+metadata:
+  name: tiller
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: tiller
+    namespace: kube-system
+EOF
+
+kubectl create -f tiller-rbac-config.yaml
 ```
 
 * Initialise tiller
@@ -110,6 +147,25 @@ The above step may not even be needed as by default `kubectl` will create and in
 * Install `nginx-ingress` service to create web service, virtual LBs and AWS ELB inside `$DESIREDNAMESPACE` to serve ACS application
 ```bash
 # Helm install nginx-ingress with args in ingressvalues.yaml file
+cat <<EOF > ingressvalues.yaml
+controller:
+  config:
+    ssl-redirect: "false"
+  scope:
+    enabled: true
+    namespace: $DESIREDNAMESPACE
+  publishService:
+    enabled: true
+  service:
+    targetPorts:
+      https: 80
+    annotations:
+      service.beta.kubernetes.io/aws-load-balancer-ssl-cert: ""
+      service.beta.kubernetes.io/aws-load-balancer-ssl-ports: https
+      external-dns.alpha.kubernetes.io/hostname: $DESIREDNAMESPACE.YourDNSZone
+      service.beta.kubernetes.io/aws-load-balancer-ssl-negotiation-policy: "ELBSecurityPolicy-TLS-1-2-2017-01"
+EOF
+
 helm install stable/nginx-ingress \
 --version 0.14.0 \
 --set controller.scope.enabled=true \
