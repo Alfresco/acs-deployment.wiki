@@ -21,6 +21,7 @@ helm repo add alfresco-incubator http://kubernetes-charts.alfresco.com/incubator
 * Export AWS Credentials of the user.
 <details><summary>click here to see an example</summary>
 <p>
+
 ```bash
 # Access Key & Secret
 export AWS_ACCESS_KEY_ID=XXXXXXXXXXXXXXXXXXXXXXXX
@@ -32,6 +33,7 @@ export AWS_PROFILE="<profile-name>"
 
 export AWS_DEFAULT_REGION="<region-name>"
 ```
+
 </p>
 </details>
 
