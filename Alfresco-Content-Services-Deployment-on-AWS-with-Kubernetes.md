@@ -18,8 +18,9 @@ The Alfresco Content Services (ACS) Deployment on AWS with Kubernetes has some [
 helm repo add alfresco-incubator http://kubernetes-charts.alfresco.com/incubator
 ```
 
+
 * Export AWS Credentials of the user.
-<details><summary>click here to see an example</summary>
+    <details><summary>click here to see an example</summary>
 <p>
 
 ```bash
@@ -36,6 +37,7 @@ export AWS_DEFAULT_REGION="<region-name>"
 
 </p>
 </details>
+
 
 
 * Name the ACS environment.
