@@ -3,12 +3,6 @@
 The Alfresco Content Services (ACS) Deployment on AWS with Kubernetes has some [prerequisites](https://github.com/Alfresco/alfresco-infrastructure-deployment#prerequisites)
 
 
-### Clone repository
-```bash
-git clone git@git.alfresco.com:Repository/acs-k8s-cluster.git
-cd acs-k8s-cluster/
-```
-
 ### Setup utilities if not already installed (for Linux & MacOS users)
 
 * [AWS Cli](https://github.com/aws/aws-cli#installation)
