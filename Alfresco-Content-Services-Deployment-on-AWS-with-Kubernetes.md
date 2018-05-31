@@ -18,27 +18,17 @@ The Alfresco Content Services (ACS) Deployment on AWS with Kubernetes has some [
 helm repo add alfresco-incubator http://kubernetes-charts.alfresco.com/incubator
 ```
 
-
 * Export AWS Credentials of the user.
-    <details><summary>click here to see an example</summary>
-<p>
-
 ```bash
 # Access Key & Secret
 export AWS_ACCESS_KEY_ID=XXXXXXXXXXXXXXXXXXXXXXXX
 export AWS_SECRET_ACCESS_KEY=XXXXXXXXXXXXXXXXXXXXXXXX
-
 (or)
 # AWS Profile
 export AWS_PROFILE="<profile-name>"
 
 export AWS_DEFAULT_REGION="<region-name>"
 ```
-
-</p>
-</details>
-
-
 
 * Name the ACS environment.
 ```bash
@@ -82,6 +72,9 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/master/s
 ```
 
 * Enable access control to manage AWS Kubernetes Cluster
+<details><summary>click here to see dashboard-admin.yaml</summary>
+<p>
+
 ```bash
 cat <<EOF > dashboard-admin.yaml
 apiVersion: rbac.authorization.k8s.io/v1beta1
@@ -99,7 +92,12 @@ subjects:
   name: kubernetes-dashboard
   namespace: kube-system
 EOF
+```
 
+</p>
+</details>
+
+```bash
 kubectl create -f dashboard-admin.yaml
 ```
 
@@ -122,6 +120,9 @@ kubectl create namespace $DESIREDNAMESPACE
 ```
 
 * Create tiller (cluster wide) & add cluster admin role to tiller.  It should not be isolated in a namespace as ingress needs to set up cluster roles [https://github.com/kubernetes/helm/blob/master/docs/rbac.md].
+<details><summary>click here to see tiller-rbac-config.yaml</summary>
+<p>
+
 ```bash
 cat <<EOF > tiller-rbac-config.yaml
 apiVersion: v1
@@ -143,7 +144,12 @@ subjects:
     name: tiller
     namespace: kube-system
 EOF
+```
 
+</p>
+</details>
+
+```bash
 kubectl create -f tiller-rbac-config.yaml
 ```
 
@@ -154,8 +160,10 @@ helm init --service-account tiller
 The above step may not even be needed as by default `kubectl` will create and initialise the service.
 
 * Install `nginx-ingress` service to create web service, virtual LBs and AWS ELB inside `$DESIREDNAMESPACE` to serve ACS application
+<details><summary>click here to see ingressvalues.yaml</summary>
+<p>
+
 ```bash
-# Helm install nginx-ingress with args in ingressvalues.yaml file
 cat <<EOF > ingressvalues.yaml
 controller:
   config:
@@ -174,7 +182,13 @@ controller:
       external-dns.alpha.kubernetes.io/hostname: $DESIREDNAMESPACE.YourDNSZone
       service.beta.kubernetes.io/aws-load-balancer-ssl-negotiation-policy: "ELBSecurityPolicy-TLS-1-2-2017-01"
 EOF
+```
 
+</p>
+</details>
+
+```bash
+# Helm install nginx-ingress with args in ingressvalues.yaml file
 helm install stable/nginx-ingress \
 --version 0.14.0 \
 --set controller.scope.enabled=true \
@@ -215,6 +229,9 @@ echo $ELBADDRESS
 ```
 
 * Create an EFS storage on AWS and make sure it is in the same VPC as your cluster by following this [guide](https://github.com/Alfresco/alfresco-dbp-deployment#6-efs-storage-note-only-for-aws).  Make sure you open inbound traffic in the security group to allow NFS traffic.  Below is an example to create it with AWS Cli.
+<details><summary>click here to see an example</summary>
+<p>
+
 ```bash
 # Give a name to your EFS Volume
 export EFS_NAME=<EFS-NAME>
@@ -245,6 +262,14 @@ aws ec2 authorize-security-group-ingress --group-id $DEFAULT_SG --ip-permissions
 
 # Publish EFS Volume's DNS name
 export EFS_SERVER=$EFS_FS_ID.efs.$AWS_DEFAULT_REGION.amazonaws.com
+```
+
+</p>
+</details>
+
+```
+# Publish EFS Volume's DNS name (if not already done)
+export EFS_SERVER=<EFS_ID>.efs.<AWS-REGION>.amazonaws.com
 ```
 
 * Deploy ACS
